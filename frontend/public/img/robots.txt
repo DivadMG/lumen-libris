@@ -1,0 +1,3 @@
+user-agent: *
+Allow: /
+Sitemap: http://cambiar_url.com/Sitemap.xml
