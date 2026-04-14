@@ -1,6 +1,9 @@
 # Lumen Libris
 
-Librería independiente colombiana. Proyecto full-stack con catálogo de libros, explorador de la API de Rick & Morty, autenticación de usuarios y dashboard personal.
+Librería independiente colombiana. Proyecto full-stack con catálogo de libros, explorador de la API de Rick & Morty, autenticación JWT y dashboard personal.
+
+🌐 **Demo en vivo:** [lumen-libris.vercel.app](https://lumen-libris.vercel.app)  
+📦 **Repositorio:** [github.com/DivadMG/lumen-libris](https://github.com/DivadMG/lumen-libris)
 
 ---
 
@@ -14,9 +17,14 @@ Librería independiente colombiana. Proyecto full-stack con catálogo de libros,
 
 **Backend**
 - Node.js + Express
-- JSON file como base de datos (sin dependencias externas)
+- MongoDB Atlas (Mongoose)
 - bcryptjs para contraseñas
-- jsonwebtoken para sesiones
+- jsonwebtoken para sesiones JWT
+
+**Deploy**
+- Frontend → Vercel
+- Backend → Vercel (Serverless Functions)
+- Base de datos → MongoDB Atlas
 
 ---
 
@@ -26,25 +34,27 @@ Librería independiente colombiana. Proyecto full-stack con catálogo de libros,
 lumen-libris/
 ├── backend/                  # API Express
 │   ├── src/
-│   │   ├── server.js         # Entrada principal
-│   │   ├── db.js             # Lectura/escritura del JSON
+│   │   ├── Server.js         # Entrada principal
+│   │   ├── Db.js             # Conexión MongoDB + seed admin
 │   │   ├── middleware/
-│   │   │   └── auth.js       # Verificación JWT
+│   │   │   └── Auth.js       # Verificación JWT
+│   │   ├── models/
+│   │   │   └── User.js       # Modelo Mongoose
 │   │   └── routes/
-│   │       ├── auth.js       # POST /auth/login, /auth/register
-│   │       └── users.js      # GET /users/me, PUT /users/me
-│   ├── data/                 # db.json (se crea automáticamente)
-│   ├── .env.example
+│   │       ├── Auth.js       # POST /auth/login, /auth/register
+│   │       └── Users.js      # GET /users/me, PUT /users/me
+│   ├── vercel.json
+│   ├── .env
 │   └── package.json
 │
 └── frontend/                 # Aplicación React
     ├── public/
     │   ├── favicon.svg
-    │   └── manifest.json     # PWA
+    │   └── manifest.json
     ├── src/
     │   ├── api/
     │   │   └── components/
-    │   │       └── ApiRyC.jsx     # Integración Rick & Morty API
+    │   │       └── ApiRyC.jsx      # Integración Rick & Morty API
     │   ├── components/
     │   │   ├── Navbar.jsx
     │   │   ├── Footer.jsx
@@ -58,11 +68,9 @@ lumen-libris/
     │   │   ├── Cart.jsx
     │   │   ├── Favorites.jsx
     │   │   └── Dashboard/
-    │   │       └── index.jsx   # Panel de usuario con sidebar
+    │   │       └── index.jsx
     │   ├── services/
-    │   │   └── authApi.jsx     # Axios hacia el backend
-    │   ├── utils/
-    │   │   └── authStorage.js  # localStorage: sesión y usuarios
+    │   │   └── authApi.jsx         # Axios hacia el backend
     │   ├── App.jsx
     │   ├── main.jsx
     │   └── index.css
@@ -74,19 +82,11 @@ lumen-libris/
 
 ---
 
-## Instalación y ejecución
+## Ejecución local
 
 ### Requisitos
 - Node.js 18+
-
-### Frontend
-
-```bash
-# Desde la raíz del proyecto
-npm install
-npm run dev
-# Corre en http://localhost:5173
-```
+- Cuenta en MongoDB Atlas
 
 ### Backend
 
@@ -97,69 +97,90 @@ npm run dev
 # Corre en http://localhost:3001
 ```
 
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+# Corre en http://localhost:5173
+```
+
+> ⚠️ Se necesitan **dos terminales** abiertas simultáneamente.
+
 ### Variables de entorno
 
-**Frontend** — archivo `.env` en la raíz:
+**`backend/.env`**
+```
+PORT=3001
+MONGODB_URI=mongodb://...  # URI de conexión directa (no SRV)
+JWT_SECRET=lumen_secret_2024
+```
+
+**`frontend/.env`**
 ```
 VITE_API_URL=http://localhost:3001/api
 ```
 
-**Backend** — archivo `.env` en `/backend`:
-```
-PORT=3001
-JWT_SECRET=lumen_secret_2024
-```
+> **Nota:** En Windows con Node.js v24, la URI `mongodb+srv://` puede fallar por un bug de resolución DNS SRV. Usar la URI directa con los hosts explícitos.
 
 ---
 
 ## Cuenta por defecto
 
-| Campo    | Valor              |
-|----------|--------------------|
-| Nombre   | David              |
-| Rol      | ADM                |
-| Email    | david@lumen.com    |
-| Password | David2024          |
+| Campo    | Valor           |
+|----------|-----------------|
+| Nombre   | David           |
+| Rol      | ADM             |
+| Email    | david@lumen.com |
+| Password | David2024       |
 
-El usuario David se crea automáticamente al primer arranque del backend (o al primer arranque del frontend si se usa solo localStorage).
+El usuario admin se crea automáticamente al primer arranque del backend si no existe en la base de datos.
 
 ---
 
 ## Rutas de la aplicación
 
-| Ruta           | Descripción                        |
-|----------------|------------------------------------|
-| `/`            | Landing — catálogo y hero          |
-| `/rickandmorty`| Explorador de personajes (API R&M) |
-| `/cart`        | Carrito de compras                 |
-| `/favorites`   | Libros favoritos                   |
-| `/login`       | Inicio de sesión                   |
-| `/register`    | Registro de nuevo usuario          |
-| `/dashboard`   | Panel personal del usuario         |
+| Ruta            | Descripción                        |
+|-----------------|------------------------------------|
+| `/`             | Landing — catálogo y hero          |
+| `/rickandmorty` | Explorador de personajes (API R&M) |
+| `/cart`         | Carrito de compras                 |
+| `/favorites`    | Libros favoritos                   |
+| `/login`        | Inicio de sesión                   |
+| `/register`     | Registro de nuevo usuario          |
+| `/dashboard`    | Panel personal del usuario         |
 
 ---
 
 ## API endpoints
 
-| Método | Ruta                | Descripción             | Auth |
-|--------|---------------------|-------------------------|------|
-| POST   | /api/auth/register  | Registro de usuario     | No   |
-| POST   | /api/auth/login     | Inicio de sesión        | No   |
-| GET    | /api/users/me       | Ver perfil propio       | Sí   |
-| PUT    | /api/users/me       | Actualizar perfil       | Sí   |
-| GET    | /api/health         | Estado del servidor     | No   |
+| Método | Ruta                 | Descripción           | Auth |
+|--------|----------------------|-----------------------|------|
+| POST   | /api/auth/register   | Registro de usuario   | No   |
+| POST   | /api/auth/login      | Inicio de sesión      | No   |
+| GET    | /api/users/me        | Ver perfil propio     | Sí   |
+| PUT    | /api/users/me        | Actualizar perfil     | Sí   |
+| GET    | /api/health          | Estado del servidor   | No   |
 
 ---
 
 ## Notas
 
 - El registro está limitado a 20 usuarios.
-- No se permite eliminar cuentas, solo desactivarlas.
-- Si el backend no está corriendo, el frontend funciona igual usando localStorage.
-- Los `console.log` se eliminan automáticamente en `npm run build`.
+- El token JWT expira en 7 días.
+- En producción el backend corre como Serverless Function en Vercel.
 
 ---
 
 ## Autor
 
-Proyecto construido con React + Vite + Express · Colombia 2025
+**David Muñoz**  
+Institución: SENA  
+Materia: React  
+Instructor: Carlos  
+GitHub: [DivadMG](https://github.com/DivadMG)
+
+---
+
+Proyecto desarrollado como entrega académica para la materia de React · SENA Colombia 2025

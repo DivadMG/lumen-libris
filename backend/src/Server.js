@@ -1,29 +1,28 @@
 import dotenv from 'dotenv'
-import { fileURLToPath } from 'url'
-import { dirname, join } from 'path'
-
-const __dirname = dirname(fileURLToPath(import.meta.url))
-dotenv.config({ path: join(__dirname, '../.env') })
+dotenv.config()
 
 import express from 'express'
 import cors from 'cors'
 import { connectDB } from './Db.js'
 import { authRouter } from './routes/Auth.js'
-import { usersRouter } from './routes/users.js'
+import { usersRouter } from './routes/Users.js'
 
-const app  = express()
-const PORT = process.env.PORT || 3001
+const app = express()
 
-app.use(cors({ origin: 'http://localhost:5173' }))
+app.use(cors({ origin: '*' }))
 app.use(express.json())
 
 app.use('/api/auth',  authRouter)
 app.use('/api/users', usersRouter)
-
 app.get('/api/health', (_, res) => res.json({ ok: true }))
 
-connectDB().then(() => {
+connectDB().catch((err) => console.error('MongoDB connection error:', err))
+
+const PORT = process.env.PORT || 3001
+if (process.env.NODE_ENV !== 'production') {
   app.listen(PORT, () => {
     console.log(`Lumen Libris API corriendo en http://localhost:${PORT}`)
   })
-})
+}
+
+export default app

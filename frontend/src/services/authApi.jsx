@@ -2,7 +2,7 @@ import axios from 'axios'
 
 // Instancia apuntando al backend Express
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3001/api',
+  baseURL: 'https://lumen-libris-api.vercel.app/api',
   headers: { 'Content-Type': 'application/json' },
 })
 
